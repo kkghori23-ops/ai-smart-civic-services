@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Smart Civic Services — Report a Problem</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🏙️ AI Smart Civic Services</div>
+    <nav>
+      <a href="/">Citizen</a>
+      <a href="/admin">Admin Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card form-card">
+      <h1>Report a Local Problem</h1>
+      <p class="subtitle">Describe the issue — our AI will classify it, estimate its priority and route it to the right department automatically.</p>
+
+      <form id="complaintForm">
+        <label for="description">Complaint description</label>
+        <textarea id="description" rows="5" placeholder="e.g. There is a large water leak near the main road and traffic is becoming difficult." required></textarea>
+
+        <label for="location">Location</label>
+        <input type="text" id="location" placeholder="e.g. Main Road, Sector 12" required />
+
+        <button type="submit" id="submitBtn">Submit Complaint</button>
+      </form>
+
+      <div id="resultBox" class="result-box hidden"></div>
+    </section>
+
+    <section class="card info-card">
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Submit</strong> — describe the problem and its location.</li>
+        <li><strong>AI Analyze</strong> — the system reads your complaint text.</li>
+        <li><strong>Classify</strong> — predicts a category (Water, Road, Electricity, Waste, Drainage, Safety, Other).</li>
+        <li><strong>Prioritize</strong> — estimates urgency: Low / Medium / High / Critical.</li>
+        <li><strong>Route</strong> — automatically assigns the right service department.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>AI Smart Civic Services · Hackathon Project</footer>
+  <script src="app.js"></script>
+</body>
+</html>
