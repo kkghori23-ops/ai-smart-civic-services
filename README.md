@@ -1,5 +1,7 @@
 # AI Smart Civic Services
 
+**Live Demo:** https://tkk.pythonanywhere.com 
+
 An AI-powered civic complaint & service-management platform built for the
 "AI Smart Civic Services" hackathon. Citizens submit local-service complaints;
 AI classifies the category, predicts urgency, and generates a summary for the
