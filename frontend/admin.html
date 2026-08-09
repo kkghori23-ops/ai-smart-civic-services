@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Dashboard — AI Smart Civic Services</title>
+<link rel="stylesheet" href="style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🏙️ AI Smart Civic Services</div>
+    <nav>
+      <a href="/">Citizen</a>
+      <a href="/admin">Admin Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container admin-container">
+    <section class="card stats-card">
+      <h1>Analytics Dashboard</h1>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="charts-grid">
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+        <div class="chart-box"><canvas id="priorityChart"></canvas></div>
+        <div class="chart-box"><canvas id="statusChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Manage Complaints</h2>
+      <div class="filters">
+        <select id="filterCategory"><option value="">All Categories</option></select>
+        <select id="filterPriority">
+          <option value="">All Priorities</option>
+          <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+        </select>
+        <select id="filterStatus">
+          <option value="">All Statuses</option>
+          <option>Open</option><option>Assigned</option><option>In Progress</option><option>Resolved</option>
+        </select>
+        <button id="applyFilters">Apply</button>
+        <button id="clearFilters">Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="complaintsTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Description</th><th>Category</th><th>Priority</th>
+              <th>Location</th><th>Date</th><th>Department</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>AI Smart Civic Services · Hackathon Project</footer>
+  <script src="admin.js"></script>
+</body>
+</html>
