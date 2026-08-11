@@ -48,9 +48,11 @@ class ComplaintManager:
         return complaint, ai_result
 
     def get_all_complaints(self):
-        return self.db.get_all()
+        results = self.db.get_all()
+        results.sort(key=lambda c: c.date, reverse=True)
+        return results
 
-    def filter_complaints(self, category=None, priority=None, status=None, department=None):
+    def filter_complaints(self, category=None, priority=None, status=None, search=None):
         results = self.db.get_all()
         if category:
             results = [c for c in results if c.category.lower() == category.lower()]
@@ -58,12 +60,18 @@ class ComplaintManager:
             results = [c for c in results if c.priority.lower() == priority.lower()]
         if status:
             results = [c for c in results if c.status.lower() == status.lower()]
-        if department:
-            results = [c for c in results if c.department == department] if False else results
+        if search:
+            s = search.lower()
+            results = [c for c in results if s in c.description.lower() or s in c.location.lower()]
+        # newest first
+        results.sort(key=lambda c: c.date, reverse=True)
         return results
 
     def update_complaint(self, complaint_id, status=None, department=None):
         return self.db.update_status(complaint_id, new_status=status, new_department=department)
+
+    def delete_complaint(self, complaint_id):
+        return self.db.delete(complaint_id)
 
     # ---------- Statistics / Analytics ----------
     def get_statistics(self):
@@ -109,4 +117,9 @@ class ComplaintManager:
             "most_common_category": max(category_counts, key=category_counts.get),
             "most_common_priority": max(priority_counts, key=priority_counts.get),
         }
+
+        # Daily trend — count of complaints submitted per calendar day (for the trend chart)
+        daily = Counter(c.date.split(" ")[0] for c in complaints)
+        stats["daily_trend"] = dict(sorted(daily.items()))
+
         return stats

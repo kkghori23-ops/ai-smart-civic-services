@@ -43,6 +43,20 @@ class DatabaseManager:
                 complaints.append(Complaint.from_dict(row))
         return complaints
 
+    def delete(self, complaint_id):
+        """Remove one complaint row from the CSV file. Returns True if it was found and removed."""
+        complaints = self.get_all()
+        remaining = [c for c in complaints if c.complaint_id != complaint_id]
+        found = len(remaining) != len(complaints)
+
+        if found:
+            with open(self.csv_path, "w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+                writer.writeheader()
+                for c in remaining:
+                    writer.writerow(c.to_dict())
+        return found
+
     def update_status(self, complaint_id, new_status=None, new_department=None):
         """Rewrites the CSV file with an updated status/department for one complaint."""
         complaints = self.get_all()

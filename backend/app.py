@@ -4,10 +4,13 @@ Flask API layer. This is the entry point of the backend.
 
 Run with:  python app.py
 Server starts at: http://127.0.0.1:5000
+
+Admin login: change ADMIN_USERNAME / ADMIN_PASSWORD below before deploying.
 """
 
 import os
-from flask import Flask, request, jsonify, send_from_directory
+from functools import wraps
+from flask import Flask, request, jsonify, send_from_directory, session, redirect, url_for
 
 from complaint_manager import ComplaintManager
 
@@ -15,23 +18,65 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.path.join(BASE_DIR, "data", "complaints.csv")
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
 
+# --- Admin credentials (change these before real deployment / demo) --------
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "civic2026"
+
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "civic-services-dev-secret-change-me")
 
 manager = ComplaintManager(CSV_PATH)
 
 
-# Manual CORS headers (no extra dependency needed) — allows the frontend to call
-# this API even if it's opened separately instead of served by this same Flask app.
 @app.after_request
 def add_cors_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, OPTIONS"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
     return response
 
 
+def login_required(f):
+    """Protects admin pages and admin-only API endpoints behind a session login."""
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if not session.get("logged_in"):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "unauthorized, please log in"}), 401
+            return redirect(url_for("login_page"))
+        return f(*args, **kwargs)
+    return wrapper
+
+
 # ---------------------------------------------------------------------------
-# Serve the frontend (so the whole project can run from ONE server + ONE port)
+# Auth
+# ---------------------------------------------------------------------------
+@app.route("/login", methods=["GET"])
+def login_page():
+    return send_from_directory(FRONTEND_DIR, "login.html")
+
+
+@app.route("/api/login", methods=["POST"])
+def api_login():
+    data = request.get_json(force=True)
+    username = (data.get("username") or "").strip()
+    password = (data.get("password") or "").strip()
+
+    if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+        session["logged_in"] = True
+        session.permanent = True
+        return jsonify({"message": "Login successful"}), 200
+    return jsonify({"error": "Invalid username or password"}), 401
+
+
+@app.route("/api/logout", methods=["POST"])
+def api_logout():
+    session.clear()
+    return jsonify({"message": "Logged out"}), 200
+
+
+# ---------------------------------------------------------------------------
+# Serve the frontend
 # ---------------------------------------------------------------------------
 @app.route("/")
 def serve_index():
@@ -39,6 +84,7 @@ def serve_index():
 
 
 @app.route("/admin")
+@login_required
 def serve_admin():
     return send_from_directory(FRONTEND_DIR, "admin.html")
 
@@ -49,7 +95,7 @@ def serve_static(filename):
 
 
 # ---------------------------------------------------------------------------
-# API: Submit a complaint  -> AI analyzes -> stored in CSV
+# API: Submit a complaint  -> AI analyzes -> stored in CSV  (public — citizens)
 # ---------------------------------------------------------------------------
 @app.route("/api/complaints", methods=["POST"])
 def submit_complaint():
@@ -73,17 +119,19 @@ def submit_complaint():
 
 
 # ---------------------------------------------------------------------------
-# API: Get all complaints (with optional filters)
+# API: Get all complaints (with optional filters + search)  — admin only
 # ---------------------------------------------------------------------------
 @app.route("/api/complaints", methods=["GET"])
+@login_required
 def get_complaints():
     try:
         category = request.args.get("category")
         priority = request.args.get("priority")
         status = request.args.get("status")
+        search = request.args.get("search")
 
-        if category or priority or status:
-            complaints = manager.filter_complaints(category=category, priority=priority, status=status)
+        if category or priority or status or search:
+            complaints = manager.filter_complaints(category=category, priority=priority, status=status, search=search)
         else:
             complaints = manager.get_all_complaints()
 
@@ -96,6 +144,7 @@ def get_complaints():
 # API: Update complaint status / department (admin action)
 # ---------------------------------------------------------------------------
 @app.route("/api/complaints/<complaint_id>", methods=["PATCH"])
+@login_required
 def update_complaint(complaint_id):
     try:
         data = request.get_json(force=True)
@@ -115,9 +164,36 @@ def update_complaint(complaint_id):
 
 
 # ---------------------------------------------------------------------------
+# API: Delete a complaint (admin action)
+# ---------------------------------------------------------------------------
+@app.route("/api/complaints/<complaint_id>", methods=["DELETE"])
+@login_required
+def delete_complaint(complaint_id):
+    try:
+        found = manager.delete_complaint(complaint_id)
+        if not found:
+            return jsonify({"error": "complaint not found"}), 404
+        return jsonify({"message": "Complaint deleted successfully"}), 200
+    except Exception as e:
+        return jsonify({"error": f"Failed to delete complaint: {str(e)}"}), 500
+
+
+# ---------------------------------------------------------------------------
+# API: Export all complaints as a downloadable CSV (admin action)
+# ---------------------------------------------------------------------------
+@app.route("/api/complaints/export", methods=["GET"])
+@login_required
+def export_complaints():
+    directory = os.path.dirname(CSV_PATH)
+    filename = os.path.basename(CSV_PATH)
+    return send_from_directory(directory, filename, as_attachment=True, download_name="complaints_export.csv")
+
+
+# ---------------------------------------------------------------------------
 # API: Statistics for the analytics dashboard
 # ---------------------------------------------------------------------------
 @app.route("/api/statistics", methods=["GET"])
+@login_required
 def get_statistics():
     try:
         stats = manager.get_statistics()

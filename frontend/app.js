@@ -1,3 +1,9 @@
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
 const API_BASE = ""; // same origin since Flask serves the frontend too
 
 const form = document.getElementById("complaintForm");
@@ -38,7 +44,7 @@ form.addEventListener("submit", async (e) => {
       <b>AI Category:</b> ${ai.category} (confidence ${(ai.confidence * 100).toFixed(0)}%)<br/>
       <b>AI Priority:</b> <span class="badge ${ai.priority}">${ai.priority}</span><br/>
       <b>Assigned Department:</b> ${c.assigned_department}<br/>
-      <b>AI Summary:</b> ${ai.summary}<br/>
+      <b>AI Summary:</b> ${escapeHtml(ai.summary)}<br/>
     `;
     resultBox.classList.remove("hidden");
     form.reset();

@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AI Smart Civic Services — Report a Problem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -16,10 +18,12 @@
   </header>
 
   <main class="container">
-    <section class="card form-card">
+    <div class="hero-banner">
       <h1>Report a Local Problem</h1>
-      <p class="subtitle">Describe the issue — our AI will classify it, estimate its priority and route it to the right department automatically.</p>
+      <p>Describe the issue — our AI will classify it, estimate its priority and route it to the right department automatically.</p>
+    </div>
 
+    <section class="card form-card">
       <form id="complaintForm">
         <label for="description">Complaint description</label>
         <textarea id="description" rows="5" placeholder="e.g. There is a large water leak near the main road and traffic is becoming difficult." required></textarea>

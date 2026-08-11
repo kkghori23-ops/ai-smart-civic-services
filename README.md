@@ -1,7 +1,5 @@
 # AI Smart Civic Services
 
-**Live Demo:** https://tkk.pythonanywhere.com 
-
 An AI-powered civic complaint & service-management platform built for the
 "AI Smart Civic Services" hackathon. Citizens submit local-service complaints;
 AI classifies the category, predicts urgency, and generates a summary for the
@@ -28,6 +26,24 @@ complaint into structured, actionable information automatically using AI.
 (~34 examples), so very unusual or multi-topic complaints may be classified
 with lower confidence. Priority is rule-based (not learned) by design, so it
 can be manually tuned by editing `SEVERITY_KEYWORDS` in `ai_service.py`.
+
+## Admin Login
+
+The admin dashboard (`/admin`) is protected by a login page.
+
+- **Default username:** `admin`
+- **Default password:** `civic2026`
+
+**Change these before your real demo/deployment** — open `backend/app.py` and edit the `ADMIN_USERNAME` / `ADMIN_PASSWORD` constants near the top of the file.
+
+## New Features
+
+- 🔐 **Admin login** — session-based authentication protects `/admin` and all admin API endpoints.
+- 🔍 **Search** — search complaints by description or location.
+- 🗑️ **Delete** — remove a complaint permanently from the admin table.
+- ⬇️ **Export CSV** — download all complaints as a CSV file.
+- 📈 **Trend chart** — a 4th chart showing complaints submitted per day.
+- 🎨 **Redesigned UI** — gradient hero banner, Poppins/Inter fonts, hover effects, polished login page.
 
 ## 3. Architecture
 

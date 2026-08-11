@@ -4,8 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Admin Dashboard — AI Smart Civic Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -13,6 +15,7 @@
     <nav>
       <a href="/">Citizen</a>
       <a href="/admin">Admin Dashboard</a>
+      <a href="#" id="logoutLink">Logout</a>
     </nav>
   </header>
 
@@ -24,23 +27,30 @@
         <div class="chart-box"><canvas id="categoryChart"></canvas></div>
         <div class="chart-box"><canvas id="priorityChart"></canvas></div>
         <div class="chart-box"><canvas id="statusChart"></canvas></div>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
       </div>
     </section>
 
     <section class="card">
       <h2>Manage Complaints</h2>
-      <div class="filters">
-        <select id="filterCategory"><option value="">All Categories</option></select>
-        <select id="filterPriority">
-          <option value="">All Priorities</option>
-          <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
-        </select>
-        <select id="filterStatus">
-          <option value="">All Statuses</option>
-          <option>Open</option><option>Assigned</option><option>In Progress</option><option>Resolved</option>
-        </select>
-        <button id="applyFilters">Apply</button>
-        <button id="clearFilters">Clear</button>
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="searchBox" placeholder="Search description or location..." />
+          <select id="filterCategory"><option value="">All Categories</option></select>
+          <select id="filterPriority">
+            <option value="">All Priorities</option>
+            <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">All Statuses</option>
+            <option>Open</option><option>Assigned</option><option>In Progress</option><option>Resolved</option>
+          </select>
+          <button id="applyFilters">Apply</button>
+          <button id="clearFilters">Clear</button>
+        </div>
+        <div class="toolbar-actions">
+          <button id="exportBtn" class="export-btn">⬇ Export CSV</button>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -48,7 +58,7 @@
           <thead>
             <tr>
               <th>ID</th><th>Description</th><th>Category</th><th>Priority</th>
-              <th>Location</th><th>Date</th><th>Department</th><th>Status</th><th>Action</th>
+              <th>Location</th><th>Date</th><th>Department</th><th>Status</th><th>Actions</th>
             </tr>
           </thead>
           <tbody id="complaintsBody"></tbody>
