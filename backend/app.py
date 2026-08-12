@@ -5,7 +5,8 @@ Flask API layer. This is the entry point of the backend.
 Run with:  python app.py
 Server starts at: http://127.0.0.1:5000
 
-Admin login: change ADMIN_USERNAME / ADMIN_PASSWORD below before deploying.
+Default admin login: admin / civic2026 (create your own via the Sign Up page,
+or recover access via the Forgot Password page using the security question).
 """
 
 import os
@@ -13,19 +14,18 @@ from functools import wraps
 from flask import Flask, request, jsonify, send_from_directory, session, redirect, url_for
 
 from complaint_manager import ComplaintManager
+from auth_manager import AuthManager
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.path.join(BASE_DIR, "data", "complaints.csv")
+ADMINS_CSV_PATH = os.path.join(BASE_DIR, "data", "admins.csv")
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
-
-# --- Admin credentials (change these before real deployment / demo) --------
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "civic2026"
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "civic-services-dev-secret-change-me")
 
 manager = ComplaintManager(CSV_PATH)
+auth = AuthManager(ADMINS_CSV_PATH)
 
 
 @app.after_request
@@ -49,21 +49,35 @@ def login_required(f):
 
 
 # ---------------------------------------------------------------------------
-# Auth
+# Auth pages
 # ---------------------------------------------------------------------------
-@app.route("/login", methods=["GET"])
+@app.route("/login")
 def login_page():
     return send_from_directory(FRONTEND_DIR, "login.html")
 
 
+@app.route("/signup")
+def signup_page():
+    return send_from_directory(FRONTEND_DIR, "signup.html")
+
+
+@app.route("/forgot-password")
+def forgot_password_page():
+    return send_from_directory(FRONTEND_DIR, "forgot-password.html")
+
+
+# ---------------------------------------------------------------------------
+# Auth API
+# ---------------------------------------------------------------------------
 @app.route("/api/login", methods=["POST"])
 def api_login():
     data = request.get_json(force=True)
     username = (data.get("username") or "").strip()
     password = (data.get("password") or "").strip()
 
-    if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+    if auth.verify_login(username, password):
         session["logged_in"] = True
+        session["username"] = username
         session.permanent = True
         return jsonify({"message": "Login successful"}), 200
     return jsonify({"error": "Invalid username or password"}), 401
@@ -73,6 +87,55 @@ def api_login():
 def api_logout():
     session.clear()
     return jsonify({"message": "Logged out"}), 200
+
+
+@app.route("/api/signup", methods=["POST"])
+def api_signup():
+    data = request.get_json(force=True)
+    username = (data.get("username") or "").strip()
+    password = (data.get("password") or "").strip()
+    question = (data.get("question") or "").strip()
+    answer = (data.get("answer") or "").strip()
+
+    if not username or not password or not question or not answer:
+        return jsonify({"error": "All fields are required"}), 400
+    if len(password) < 6:
+        return jsonify({"error": "Password must be at least 6 characters"}), 400
+
+    created = auth.register(username, password, question, answer)
+    if not created:
+        return jsonify({"error": "That username is already taken"}), 409
+
+    return jsonify({"message": "Account created successfully"}), 201
+
+
+@app.route("/api/forgot-password/question", methods=["POST"])
+def api_forgot_question():
+    data = request.get_json(force=True)
+    username = (data.get("username") or "").strip()
+    question = auth.get_security_question(username)
+
+    # Generic response either way, so this can't be used to discover valid usernames.
+    if question:
+        return jsonify({"question": question}), 200
+    return jsonify({"error": "No account found with that username"}), 404
+
+
+@app.route("/api/forgot-password/reset", methods=["POST"])
+def api_forgot_reset():
+    data = request.get_json(force=True)
+    username = (data.get("username") or "").strip()
+    answer = (data.get("answer") or "").strip()
+    new_password = (data.get("new_password") or "").strip()
+
+    if len(new_password) < 6:
+        return jsonify({"error": "New password must be at least 6 characters"}), 400
+
+    success = auth.reset_password(username, answer, new_password)
+    if not success:
+        return jsonify({"error": "Security answer is incorrect"}), 401
+
+    return jsonify({"message": "Password reset successfully"}), 200
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign Up — AI Smart Civic Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">🏙️ <span>AI Smart Civic Services</span></div>
+      <h1>Create Admin Account</h1>
+      <p class="subtitle">Sign up to manage complaints and view analytics.</p>
+
+      <form id="signupForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" required />
+
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="new-password" minlength="6" required />
+        <span class="hint">At least 6 characters.</span>
+
+        <label for="question">Security question</label>
+        <input type="text" id="question" placeholder="e.g. What was your first pet's name?" required />
+
+        <label for="answer">Security answer</label>
+        <input type="text" id="answer" placeholder="Remember this — you'll need it to reset your password" required />
+
+        <button type="submit" id="signupBtn">Create Account</button>
+      </form>
+
+      <div id="signupError" class="login-error hidden"></div>
+      <div id="signupSuccess" class="login-success hidden"></div>
+
+      <div class="auth-links">
+        <a href="/login">Already have an account? Sign in</a>
+      </div>
+
+      <a class="back-link" href="/">← Back to citizen page</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("signupForm");
+    const errorBox = document.getElementById("signupError");
+    const successBox = document.getElementById("signupSuccess");
+    const btn = document.getElementById("signupBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+      successBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+
+      try {
+        const res = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value,
+            question: document.getElementById("question").value,
+            answer: document.getElementById("answer").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Sign up failed");
+
+        successBox.textContent = "Account created! Redirecting to login...";
+        successBox.classList.remove("hidden");
+        setTimeout(() => (window.location.href = "/login"), 1200);
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
+    });
+  </script>
+</body>
+</html>

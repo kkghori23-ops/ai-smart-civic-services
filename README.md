@@ -27,23 +27,24 @@ complaint into structured, actionable information automatically using AI.
 with lower confidence. Priority is rule-based (not learned) by design, so it
 can be manually tuned by editing `SEVERITY_KEYWORDS` in `ai_service.py`.
 
-## Admin Login
+## Admin Login, Sign Up & Password Recovery
 
-The admin dashboard (`/admin`) is protected by a login page.
+The admin dashboard (`/admin`) is protected by a login system with sign up and forgot-password support.
 
-- **Default username:** `admin`
-- **Default password:** `civic2026`
+- **Default account:** username `admin`, password `civic2026` (created automatically the first time the app runs)
+- **Sign up:** visit `/signup` to create a new admin account with your own username, password, and a security question.
+- **Forgot password:** visit `/forgot-password`, enter your username, answer your security question, and set a new password.
 
-**Change these before your real demo/deployment** — open `backend/app.py` and edit the `ADMIN_USERNAME` / `ADMIN_PASSWORD` constants near the top of the file.
+Passwords and security-question answers are hashed (never stored in plain text) using Werkzeug's `generate_password_hash`. Admin accounts are stored in `backend/data/admins.csv`, kept separate from complaint data.
 
 ## New Features
 
-- 🔐 **Admin login** — session-based authentication protects `/admin` and all admin API endpoints.
+- 🔐 **Admin login, sign up, and forgot-password recovery** — full account system, hashed credentials.
 - 🔍 **Search** — search complaints by description or location.
 - 🗑️ **Delete** — remove a complaint permanently from the admin table.
 - ⬇️ **Export CSV** — download all complaints as a CSV file.
 - 📈 **Trend chart** — a 4th chart showing complaints submitted per day.
-- 🎨 **Redesigned UI** — gradient hero banner, Poppins/Inter fonts, hover effects, polished login page.
+- 🎨 **Redesigned UI** — gradient hero banner, Poppins/Inter fonts, hover effects, polished auth pages.
 
 ## 3. Architecture
 
